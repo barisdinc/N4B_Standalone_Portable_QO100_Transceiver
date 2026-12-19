@@ -48,7 +48,7 @@ N4B is the latest in the **yATOLYE** group's series of projects that make QO-100
 > [!IMPORTANT]
 > **Transmitting needs an amateur radio licence** that covers the frequency, the mode and your call sign.
 >
-> **The ESP32's output is weak:** some microwatts. To reach the satellite it needs a filtered PA and a dish with a 2.4 GHz feed.
+> **The ESP32's output** is about **100 mW** at 2.4 GHz. To reach the satellite it still needs a filtered PA and a dish with a 2.4 GHz feed.
 >
 > **The receiver is a Wi-Fi front end:** expect Wi-Fi-class sensitivity. The LNB and the up-converter supply the gain in front of it.
 
@@ -108,7 +108,7 @@ of this repository yet.
 | Local oscillator | ADF4351 (35 MHz–4.4 GHz), 1660.5 MHz by default for a 9750 MHz LNB; frequency, output power and reference set on the panel; lock shown on the screen and re-locked by itself |
 | Band | 2320.000–2450.000 MHz, 10 Hz steps: the 13 cm band (2300–2450 MHz) from where the transmitter reaches |
 | Modes | CW (PTT as a straight key), CW-P (iambic paddle), USB, LSB, AM, FM (narrow, ±2.5 kHz) |
-| Power | always the full level of the chip; an attenuator or the amplifier sets the power (see Known limitations) |
+| Power | about 100 mW at 2.4 GHz, always the full level of the chip; an attenuator or the amplifier sets the power (see Known limitations) |
 | CW | 5–40 WPM, 5 ms rise and fall; CW-P: iambic A keyer with an element memory on GPIO 10 (dot) and 11 (dash) |
 | TX equaliser | LOW (shelf at 500 Hz), MID (peak at 1.2 kHz), HIGH (shelf at 2 kHz), levels 1–10: 5 is flat, 3 dB a step (−12 to +15 dB) |
 | Display | **ILI9341 2.8" 320×240 SPI TFT** (the default; ILI9488 4" 480×320 with `make SCREEN=ili9488`), or a 128×64 OLED, **SH1106 (1.3") or SSD1306 (0.96")** (`make SCREEN=oled`, `OLED_SH1106`; found at I2C address 0x3C or 0x3D); see [ILI9341 display](#ili9341-display) |

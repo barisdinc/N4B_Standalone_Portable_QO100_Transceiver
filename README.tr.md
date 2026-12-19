@@ -48,7 +48,7 @@ N4B, **yATOLYE** grubunun QO-100'e ulaşmayı kolaylaştıran proje serisinin en
 > [!IMPORTANT]
 > **Göndermek için** frekansı, modu ve çağrı işaretinizi kapsayan bir **amatör telsiz lisansı gerekir.**
 >
-> **ESP32'nin çıkışı zayıftır:** birkaç mikrowatt. Uyduya ulaşmak için filtreli bir PA ve 2.4 GHz besleyicili bir çanak gerekir.
+> **ESP32'nin çıkışı** 2.4 GHz'de yaklaşık **100 mW**'tır. Uyduya ulaşmak için yine filtreli bir PA ve 2.4 GHz besleyicili bir çanak gerekir.
 >
 > **Alıcı bir Wi-Fi ön ucudur:** Wi-Fi düzeyinde hassasiyet bekleyin. Önündeki kazancı LNB ve upconverter sağlar.
 
@@ -107,7 +107,7 @@ depoda değil.
 | Yerel osilatör | ADF4351 (35 MHz–4.4 GHz), 9750 MHz LNB için varsayılan 1660.5 MHz; frekans, çıkış gücü ve referans panelden; kilit ekranda gösterilir, kaybolursa kendiliğinden yeniden kilitlenir |
 | Bant | 2320.000–2450.000 MHz, 10 Hz adım: 13 cm bandının (2300–2450 MHz) vericinin ulaşabildiği kısmı |
 | Modlar | CW (PTT ile düz anahtar), CW-P (iambic paddle), USB, LSB, AM, FM (dar, ±2.5 kHz) |
-| Güç | her zaman çipin tam seviyesi; gücü bir zayıflatıcı ya da amfi ayarlar (bkz. Bilinen sınırlamalar) |
+| Güç | 2.4 GHz'de yaklaşık 100 mW, her zaman çipin tam seviyesi; gücü bir zayıflatıcı ya da amfi ayarlar (bkz. Bilinen sınırlamalar) |
 | CW | 5–40 WPM, 5 ms yükselme/düşme; CW-P: GPIO 10 (dot) ve 11 (dash) üzerinde eleman hafızalı iambic A anahtarlayıcı |
 | TX ekolayzeri | LOW (500 Hz'de raf), MID (1.2 kHz'de tepe), HIGH (2 kHz'de raf), seviye 1–10: 5 düz, adım 3 dB (−12 ile +15 dB) |
 | Ekran | **ILI9341 2.8" 320×240 SPI TFT** (varsayılan; `make SCREEN=ili9488` ile ILI9488 4" 480×320) veya 128×64 OLED, **SH1106 (1.3") veya SSD1306 (0.96")** (`make SCREEN=oled`, `OLED_SH1106`; I2C adresi 0x3C veya 0x3D otomatik bulunur); bkz. [ILI9341 ekran](#ili9341-ekran) |
