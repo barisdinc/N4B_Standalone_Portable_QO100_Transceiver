@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="Helvetica, Arial, sans-serif"><title>ESP32-RTX-SA block diagram</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="Helvetica, Arial, sans-serif"><title>N4B firmware block diagram</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
 <rect width="1100" height="600" fill="#fff"/>
-<text x="550" y="34" font-size="22" text-anchor="middle" font-weight="bold" fill="#222">ESP32-RTX-SA block diagram</text>
+<text x="550" y="34" font-size="22" text-anchor="middle" font-weight="bold" fill="#222">N4B firmware block diagram</text>
 <rect x="200" y="60" width="760" height="470" rx="14" fill="#f1f3f5" stroke="#adb5bd" stroke-dasharray="6 4"/>
 <text x="215" y="80" font-size="12" fill="#868e96">ESP32-S3: PTT pressed, one 40 kHz loop on core 0 (transmit); PTT released, the receiver</text>
 <rect x="20" y="110" width="150" height="80" rx="8" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>
@@ -30,9 +30,9 @@
 <text x="795.0" y="308" font-size="11.5" text-anchor="middle" fill="#333">thermal drift correction</text>
 <text x="795.0" y="324" font-size="11.5" text-anchor="middle" fill="#333">(on-chip temperature sensor)</text>
 <rect x="980" y="265" width="100" height="80" rx="8" fill="#ebfbee" stroke="#2b8a3e" stroke-width="2"/>
-<text x="1030.0" y="287" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">Antenna</text>
-<text x="1030.0" y="307" font-size="11.5" text-anchor="middle" fill="#333">module PCB</text>
-<text x="1030.0" y="323" font-size="11.5" text-anchor="middle" fill="#333">antenna</text>
+<text x="1030.0" y="287" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">RF port</text>
+<text x="1030.0" y="307" font-size="11.5" text-anchor="middle" fill="#333">to the RF switch,</text>
+<text x="1030.0" y="323" font-size="11.5" text-anchor="middle" fill="#333">up-converter / PA</text>
 <rect x="230" y="250" width="190" height="110" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="2"/>
 <text x="325.0" y="272" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">Front panel</text>
 <text x="325.0" y="292" font-size="11.5" text-anchor="middle" fill="#333">EC11 encoder + push</text>
@@ -44,14 +44,14 @@
 <text x="535.0" y="308" font-size="11.5" text-anchor="middle" fill="#333">WPM, EQ, CW-P paddle</text>
 <text x="535.0" y="324" font-size="11.5" text-anchor="middle" fill="#333">settings in flash 0x9000</text>
 <rect x="20" y="420" width="150" height="90" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="2"/>
-<text x="95.0" y="442" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">OLED 128x64</text>
-<text x="95.0" y="462" font-size="11.5" text-anchor="middle" fill="#333">SSD1306 or SH1106</text>
-<text x="95.0" y="478" font-size="11.5" text-anchor="middle" fill="#333">bit-banged I2C, 50 kbit/s</text>
+<text x="95.0" y="442" font-size="14" font-weight="bold" text-anchor="middle" fill="#222">ILI9341 TFT 320x240</text>
+<text x="95.0" y="462" font-size="11.5" text-anchor="middle" fill="#333">S meter needle, waterfall</text>
+<text x="95.0" y="478" font-size="11.5" text-anchor="middle" fill="#333">SPI 6.7 MHz, pictures in flash</text>
 <line x1="170" y1="150" x2="230" y2="155" stroke="#333" stroke-width="2" marker-end="url(#a)"/><text x="200.0" y="146.5" font-size="11" text-anchor="middle" fill="#555">analog</text>
 <line x1="400" y1="155" x2="430" y2="155" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
 <line x1="630" y1="155" x2="660" y2="155" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
 <line x1="795" y1="210" x2="795" y2="250" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
-<line x1="930" y1="305" x2="980" y2="305" stroke="#333" stroke-width="2" marker-end="url(#a)"/><text x="955.0" y="299.0" font-size="11" text-anchor="middle" fill="#555">uW</text>
+<line x1="930" y1="305" x2="980" y2="305" stroke="#333" stroke-width="2" marker-end="url(#a)"/><text x="955.0" y="299.0" font-size="11" text-anchor="middle" fill="#555">~100 mW</text>
 <line x1="420" y1="305" x2="440" y2="305" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
 <line x1="630" y1="305" x2="660" y2="305" stroke="#333" stroke-width="2" marker-end="url(#a)"/><text x="645.0" y="299.0" font-size="11" text-anchor="middle" fill="#555">tune</text>
 <line x1="260" y1="360" x2="170" y2="440" stroke="#333" stroke-width="2" marker-end="url(#a)"/>

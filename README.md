@@ -54,7 +54,7 @@ N4B is the latest in the **yATOLYE** group's series of projects that make QO-100
 
 ## The station
 
-![Possible portable QO-100 station](docs/images/qo100-station.svg)
+![N4B portable QO-100 station](docs/images/qo100-station.svg)
 
 ```
             downlink 10489.5-10490 MHz                                        uplink 2400.05-2400.3 MHz
@@ -193,22 +193,26 @@ LNA / PA switch a 10 kΩ pull-down so that it starts in RX. GPIO 0, 3, 45 and 46
 
 ![ILI9341 screens](docs/images/ili9341-screens.png)
 
-<sub>Rendered on a PC from the firmware's own drawing code: receiving with the frequency selected; the 1 kHz digit being
-edited; QO-100 mode with offsets; the equaliser with MID being raised.</sub>
+<sub>Rendered on a PC by the firmware's own drawing code (`panel.c`, `tft.c` and the pictures of `ui.bin`, the ILI9341
+emulated); the signals in the waterfall are simulated. Left: receiving in QO-100 mode, the needle at S8, the beacon, a voice
+at the dial and a CW signal below it. Middle: a frequency digit being edited (amber). Right: the LO setup of the ADF4351.</sub>
 
-A 2.8" 320×240 module with an ILI9341 controller on SPI, the one in the N3B V/U/SHF & QO100 transceiver's front panel. The
-fields and buttons work as on the OLED (see Operation), only larger and in colour:
+A 2.8" 320×240 module with an ILI9341 controller on SPI, the one in the N3B V/U/SHF & QO100 transceiver's front panel:
 
-| Row | Shows |
+| Area | Shows |
 |---|---|
-| top | the mode (USB, CW, ...), three times the font size; at the right **RX** on green or **TX** on red |
-| frequency | the whole frequency (`2400.277.00`, or the downlink `10489.777.00` in QO-100 mode), digits 24×56 pixels |
-| fields | **QO OFF / QO-100**, **WPM**, **SPAN**, **LVL**, **VOL**, **X ON / X OFF**, **EQ**, twice the font size |
-| bottom | the **RX** and **TX** offsets in kHz |
+| top left | an analog S meter lit from behind; its needle follows the receiver's AGC level with a little mass, as a real meter's |
+| panel, first row | **VFO A**, the mode (USB, CW, ...), the S reading, **RX** on green or **TX** on red |
+| second row | **WPM** (CW-P only), **SPAN**, **LVL**, **VOL** |
+| frequency | the MHz turned on its side at the left (read upwards; `10489` in QO-100 mode), the kHz and 10 Hz in large LED digits (`777.00`) |
+| fourth row | **QO-100 / QO OFF**, **X ON / X OFF**, **EQ**, **LO** (green: the ADF4351 is locked) |
+| bottom | **RIT** and **XIT**: the receive and transmit offsets in kHz, lit when not zero |
+| right | the waterfall and, at the edge, the spectrum |
 
-A selected field is yellow and underlined. While it is edited it is black on yellow; for the frequency and the offsets only
-the digit under the cursor is. The equaliser screen shows **LOW**, **MID** and **HIGH**, each with a bar of ten segments and
-its level.
+A selected field has an amber line under it; while it is edited it turns amber (the frequency, the offsets and the LO
+frequency: only the digit under the cursor). **EQ** and **LO** open their screens over the panel: the equaliser (**LOW**,
+**MID**, **HIGH**, each with a bar of ten segments) and the LO setup (**FREQ**, **POWER**, **REF**). K3 on the screen's
+title, or K2 held, returns to the main screen.
 
 **Waterfall and spectrum.** The right of the screen shows the received band around the dial, the frequency running down
 (the lowest at the top, the dial in the middle on a line): a waterfall whose newest line enters at the right and moves left,
@@ -227,15 +231,14 @@ plus three: the encoder, buttons, PTT, paddle and microphone stay where they are
 pin 1 DC, 2 CS, 3 MOSI, 4 SCK, 5 RESET, 6 +5 V (display and backlight), 18–20 GND; 11–13 K2, K3, K1 (GPIO 15, 16, 17), 14–16
 encoder B, A, push (GPIO 5, 6, 7), 17 PTT (GPIO 4). Pin 8 carries +12 V: leave it, and 7, 9 and 10, unconnected.
 
-**How it is drawn.** Over SPI the controller takes 18-bit colour, three bytes a pixel; a frame buffer does not fit in the
-ESP32-S3's RAM. The screen is drawn as about twenty text boxes instead (`firmware/src/tft.c`), and only a box that changed is
-sent again, its pixels made from the font as they go out. The main loop hands the SPI peripheral 21 pixels (63 bytes) when
-the previous ones are out, and the transfer runs while the loop goes on. The SPI clock is 6.7 MHz (80 MHz / 12): the module
-on the N3B panel, through its header and wires, worked up to 8 MHz and lost commands at 10 MHz (the ILI9341's rated write
-clock). A digit takes about 6 ms, the whole screen 0.3 s. The 25 µs loop keeps its budget: measured on the bench with a 40 MHz
-clock, transmitting and redrawing the screen all the time, a pass took 13.3 µs; at 6.7 MHz most calls find the bus still busy
-and return at once. CS goes high between transfers, so a glitch on the clock line cannot shift
-the bytes for good.
+**How it is drawn.** A frame buffer does not fit in the ESP32-S3's RAM. The look (the meter, the panel, the LED digits, the
+badges and the fonts) is drawn on the PC by `firmware/tools/ui/uigen.c` into `ui.bin`, which `make flash` writes at 0x150000.
+The firmware (`firmware/src/tft.c`) sends only a box that changed, in RGB565, reading its picture from the flash in runs of
+21 pixels while the main loop goes on. The needle is computed over the meter's background row by row, and the waterfall
+moves with the controller's vertical scroll, so a new line is one column. The SPI clock is 6.7 MHz (80 MHz / 12): the module
+on the N3B panel, through its header and wires, worked up to 8 MHz and lost commands at 10 MHz. While receiving, the screen
+gets a step only every 8 ticks (`TFT_RX_TICKS`), because core 0 has about 1 % to spare. CS goes high between transfers, so
+a glitch on the clock line cannot shift the bytes for good.
 
 **If the picture is wrong** (in `firmware/src/tft.c`):
 - upside down: `MADCTL` 0xE8 → 0x28;
@@ -248,7 +251,7 @@ has not been run on a module yet.
 
 ## Operation
 
-![Screens](docs/images/screens.svg)
+![The ILI9341 main screen](docs/images/ili9341-main.png)
 
 At power-up the radio receives (**RX**) until PTT is pressed, or in CW-P a paddle.
 
@@ -445,7 +448,7 @@ firmware/
   tools/rx_debug.py reads the receiver's debug stream (RX_DEBUG=1)
   tools/ui/         the ILI9341 screen's pictures and fonts, drawn on the PC into ui.bin
 display-demo/       ESP-IDF demo and PC simulator of the screen design
-docs/images/        drawings (generated SVG)
+docs/images/        drawings (SVG) and the screens rendered on the PC
 ```
 
 ## Credits and licence

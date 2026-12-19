@@ -54,7 +54,7 @@ N4B, **yATOLYE** grubunun QO-100'e ulaşmayı kolaylaştıran proje serisinin en
 
 ## İstasyon
 
-![Olası taşınabilir QO-100 istasyonu](docs/images/qo100-station.svg)
+![N4B taşınabilir QO-100 istasyonu](docs/images/qo100-station.svg)
 
 ```
             downlink 10489.5-10490 MHz                                        uplink 2400.05-2400.3 MHz
@@ -192,21 +192,26 @@ PSRAM) kullanılmaz. Pinler `firmware/src/panel.h` ve `main.c` içinde `#define`
 
 ![ILI9341 ekranları](docs/images/ili9341-screens.png)
 
-<sub>Firmware'in kendi çizim koduyla bilgisayarda üretildi: frekans seçiliyken alım; 1 kHz hanesi düzenlenirken; ofsetlerle
-QO-100 modu; MID yükseltilirken ekolayzer.</sub>
+<sub>Firmware'in kendi çizim koduyla bilgisayarda üretildi (`panel.c`, `tft.c` ve `ui.bin` resimleri, ILI9341 taklit
+edilerek); waterfall'daki sinyaller simülasyondur. Solda: QO-100 modunda alma, ibre S8'de, beacon, dial'da bir ses ve altında
+bir CW sinyali. Ortada: düzenlenen bir frekans hanesi (amber). Sağda: ADF4351'in LO ayar ekranı.</sub>
 
-SPI üzerinden ILI9341 denetleyicili 2.8" 320×240 bir modül; N3B V/U/SHF & QO100 telsizinin ön panelindeki ekran. Alanlar ve
-butonlar OLED'deki gibi çalışır (bkz. Kullanım), yalnızca daha büyük ve renklidir:
+SPI üzerinden ILI9341 denetleyicili 2.8" 320×240 bir modül; N3B V/U/SHF & QO100 telsizinin ön panelindeki ekran:
 
-| Satır | Gösterir |
+| Alan | Gösterir |
 |---|---|
-| üst | mod (USB, CW, ...), fontun üç katı; sağda yeşil üstünde **RX** veya kırmızı üstünde **TX** |
-| frekans | frekansın tamamı (`2400.277.00`, QO-100 modunda downlink `10489.777.00`), haneler 24×56 piksel |
-| alanlar | **QO OFF / QO-100**, **WPM**, **SPAN**, **LVL**, **VOL**, **X ON / X OFF**, **EQ**, fontun iki katı |
-| alt | kHz cinsinden **RX** ve **TX** ofsetleri |
+| sol üst | arkadan aydınlatılmış analog S metre; ibresi alıcının AGC seviyesini gerçek bir metre gibi biraz ataletle izler |
+| panel, ilk satır | **VFO A**, mod (USB, CW, ...), S okuması, yeşil üstünde **RX** veya kırmızı üstünde **TX** |
+| ikinci satır | **WPM** (yalnızca CW-P), **SPAN**, **LVL**, **VOL** |
+| frekans | solda yan yatmış MHz (aşağıdan yukarı okunur; QO-100 modunda `10489`), büyük LED hanelerle kHz ve 10 Hz (`777.00`) |
+| dördüncü satır | **QO-100 / QO OFF**, **X ON / X OFF**, **EQ**, **LO** (yeşil: ADF4351 kilitli) |
+| alt | **RIT** ve **XIT**: kHz cinsinden alma ve gönderme ofsetleri, sıfır değilse yanar |
+| sağ | waterfall ve kenarda spektrum |
 
-Seçili alan sarı ve altı çizilidir. Düzenlenirken sarı zemin üstünde siyahtır; frekans ve ofsetlerde yalnızca imlecin
-altındaki hane. Ekolayzer ekranı **LOW**, **MID** ve **HIGH**'ı on parçalı bir çubuk ve seviyesiyle gösterir.
+Seçili alanın altında amber bir çizgi vardır; düzenlenirken amber olur (frekans, ofsetler ve LO frekansında yalnızca imlecin
+altındaki hane). **EQ** ve **LO** kendi ekranlarını panelin üstünde açar: ekolayzer (**LOW**, **MID**, **HIGH**, her biri on
+parçalı bir çubukla) ve LO ayarı (**FREQ**, **POWER**, **REF**). Ekranın başlığı üzerinde K3 ya da K2'yi basılı tutmak ana
+ekrana döndürür.
 
 **Şelale ve spektrum.** Ekranın sağı dial çevresindeki alınan bandı gösterir, frekans aşağı doğru artar (en düşük üstte, dial
 ortada bir çizgi üstünde): en yeni satırı sağdan girip sola kayan bir şelale ve yanında o satırın spektrumu; çubuklar
@@ -225,13 +230,13 @@ pindir: enkoder, butonlar, PTT, paddle ve mikrofon yerinde kalır. N3B ön panel
 3 MOSI, 4 SCK, 5 RESET, 6 +5 V (ekran ve arka ışık), 18–20 GND; 11–13 K2, K3, K1 (GPIO 15, 16, 17), 14–16 enkoder B, A, basma
 (GPIO 5, 6, 7), 17 PTT (GPIO 4). Pin 8'de +12 V var: onu ve 7, 9, 10'u bağlamayın.
 
-**Nasıl çiziliyor.** Denetleyici SPI üzerinden 18 bit renk, piksel başına üç byte alır; bir ekran kopyası ESP32-S3'ün RAM'ine
-sığmaz. Bunun yerine ekran yaklaşık yirmi yazı kutusu olarak çizilir (`firmware/src/tft.c`) ve yalnızca değişen kutu yeniden
-gönderilir; pikselleri gönderilirken font'tan üretilir. Ana döngü, öncekiler gittikçe SPI'a 21 piksel (63 byte) verir ve
-aktarım döngü devam ederken sürer. SPI saati 6.7 MHz (80 MHz / 12): N3B panelindeki modül, konnektörü ve kablolarıyla 8 MHz'e
-kadar çalıştı, 10 MHz'te (ILI9341'in yazma sınırı) komut kaçırdı. Bir hane yaklaşık 6 ms'de, tüm ekran 0.3 saniyede çizilir.
-25 µs'lik döngü bütçesini korur: bench'te 40 MHz saatle, gönderirken ve ekran sürekli yeniden çizilirken bir tur 13.3 µs sürdü;
-6.7 MHz'te çoğu çağrı hattı hâlâ meşgul bulur ve hemen döner. CS her aktarım arasında high olur, böylece saat hattındaki bir
+**Nasıl çiziliyor.** Bir ekran kopyası ESP32-S3'ün RAM'ine sığmaz. Görünüm (metre, panel, LED haneleri, rozetler ve fontlar)
+bilgisayarda `firmware/tools/ui/uigen.c` ile `ui.bin` olarak çizilir; `make flash` bunu 0x150000'e yazar. Firmware
+(`firmware/src/tft.c`) yalnızca değişen kutuyu RGB565 olarak gönderir; resmini ana döngü sürerken flash'tan 21 piksellik
+parçalar hâlinde okur. İbre, metrenin arka planı üzerinde satır satır hesaplanır; waterfall denetleyicinin dikey
+kaydırmasıyla kayar, yeni satır tek bir piksel sütunudur. SPI saati 6.7 MHz (80 MHz / 12): N3B panelindeki modül, konnektörü
+ve kablolarıyla 8 MHz'e kadar çalıştı, 10 MHz'te komut kaçırdı. Alırken ekran yalnızca her 8 tick'te bir adım alır
+(`TFT_RX_TICKS`), çünkü çekirdek 0'ın yaklaşık %1 boşu vardır. CS her aktarım arasında high olur, böylece saat hattındaki bir
 parazit byte'ları kalıcı olarak kaydıramaz.
 
 **Görüntü yanlışsa** (`firmware/src/tft.c` içinde):
@@ -245,7 +250,7 @@ derleme henüz bir modülde çalıştırılmadı.
 
 ## Kullanım
 
-![Ekranlar](docs/images/screens.svg)
+![ILI9341 ana ekranı](docs/images/ili9341-main.png)
 
 Açılışta telsiz PTT'ye, CW-P'de ise bir paddle koluna basılana kadar alır (**RX**).
 
@@ -443,7 +448,7 @@ firmware/
   tools/rx_debug.py alıcının hata ayıklama akışını okur (RX_DEBUG=1)
   tools/ui/         ILI9341 ekranının resimleri ve fontları, bilgisayarda ui.bin olarak çizilir
 display-demo/       ekran tasarımının ESP-IDF demosu ve PC simülatörü
-docs/images/        çizimler (üretilmiş SVG)
+docs/images/        çizimler (SVG) ve bilgisayarda üretilen ekran görüntüleri
 ```
 
 ## Katkılar ve lisans
