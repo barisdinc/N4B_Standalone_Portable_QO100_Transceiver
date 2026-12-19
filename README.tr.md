@@ -59,7 +59,7 @@ N4B, **yATOLYE** grubunun QO-100'e ulaşmayı kolaylaştıran proje serisinin en
 ```
             downlink 10489.5-10490 MHz                                        uplink 2400.05-2400.3 MHz
  çanak --- LNB (LO 9750 MHz) --- 739.5-740 MHz IF --- upconverter --- 2400-2400.5 MHz ---+
-           ^ koaks üzerinden DC 13/18 V (bias-T)      mikser + ADF4351 LO (1660.5 MHz)   |
+           ^ koaks üzerinden DC 13/18 V (bias-T)      MAX2671 + ADF4351 LO (1660.5 MHz)  |
                                                      + 2.4 GHz bant geçiren            RF anahtar (GPIO 12)
                                                                                          |
                                          helix besleyici --- PA (+ bant geçiren) ----- ESP32-S3 RF portu
@@ -94,8 +94,10 @@ RF anahtarı, PA ve LNA enable'larını ya da bir sequencer'ı sürer. RX'te ba�
 **Kendini duymak.** Uydu 25.9° D'da yer sabittir, çanak yerinde kalır. Kendi sinyaliniz yaklaşık çeyrek saniye sonra geri
 gelir. Tek RF portuyla ESP32 gönderirken alamaz; dönüşü PTT bırakılınca duyarsınız. Kart TX'ten RX'e yaklaşık 21 ms'de geçer.
 
-Upconverter burada bir blok olarak anlatılıyor (bias-T, IF yükselteci ve filtresi, mikser, ADF4351 LO, 2.4 GHz bant geçiren).
-Şeması henüz bu depoda değil.
+**Upconverter'ın parçaları.** Mikser bir **MAX2671** (Maxim) upconverter mikseridir: LNB'nin IF'i ve ADF4351'in LO'su girer,
+2.4 GHz ürünü çıkar. **MAX2650** düşük gürültülü yükselteçler (Maxim), mikserin ve kablonun kaybını karşılayan LNA
+katlarıdır. Bunların çevresinde LNB'yi besleyen bir bias-T, IF filtresi ve 2.4 GHz bant geçiren filtre bulunur. Şema henüz bu
+depoda değil.
 
 ## Özellikler
 
@@ -142,6 +144,7 @@ frekansı değiştirir; CW taşıyıcıyı rampalarla açıp kapatır. Ölçüm 
 | Döner enkoder | EC11 veya KY-040 modülü (CLK DT SW); tık başına 4 geçiş (farklıysa `panel.c` içinde `ENC_TRANSITIONS`) |
 | 4 buton | K1, K2, K3, PTT; hepsi GND'ye |
 | CW paddle (isteğe bağlı) | dot ve dash kontakları GND'ye, CW-P için |
+| Upconverter | **MAX2671** mikser, **MAX2650** LNA katları, **ADF4351** LO (EVAL kartı, 25 MHz referans), LNB için bias-T, 2.4 GHz bant geçiren (bkz. [İstasyon](#i̇stasyon)) |
 | Mikrofon modülü | **MAX9814** (AGC'li) veya MAX4466, 3.3 V ile; çıplak bir elektret ADC için çok zayıf kalır |
 
 ## Bağlantılar

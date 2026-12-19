@@ -59,7 +59,7 @@ N4B is the latest in the **yATOLYE** group's series of projects that make QO-100
 ```
             downlink 10489.5-10490 MHz                                        uplink 2400.05-2400.3 MHz
  dish --- LNB (LO 9750 MHz) --- 739.5-740 MHz IF --- up-converter --- 2400-2400.5 MHz ---+
-           ^ DC 13/18 V on the coax (bias-T)          mixer + ADF4351 LO (1660.5 MHz)    |
+           ^ DC 13/18 V on the coax (bias-T)          MAX2671 + ADF4351 LO (1660.5 MHz)  |
                                                      + 2.4 GHz band-pass               RF switch (GPIO 12)
                                                                                          |
                                          helix feed --- PA (+ band-pass) ------------- ESP32-S3 RF port
@@ -95,8 +95,10 @@ it drives the RF switch, the PA and LNA enables or a sequencer. Give it a 10 kΩ
 about a quarter of a second later. With one RF port the ESP32 cannot receive while it transmits, so you hear the return
 once PTT is released. The board switches from TX back to RX in about 21 ms.
 
-The up-converter is described here as a block (bias-T, IF amplifier and filter, mixer, ADF4351 LO, 2.4 GHz band-pass). Its
-schematic is not part of this repository yet.
+**The up-converter's parts.** The mixer is a **MAX2671** (Maxim) up-converter mixer: the LNB's IF and the ADF4351's LO go in,
+the 2.4 GHz product comes out. **MAX2650** low-noise amplifiers (Maxim) are the LNA stages that make up for the mixer's loss
+and the cable's. Around them: a bias-T that feeds the LNB, the IF filter and the 2.4 GHz band-pass. The schematic is not part
+of this repository yet.
 
 ## Features
 
@@ -143,6 +145,7 @@ with an instrumented build.
 | Rotary encoder | EC11 or a KY-040 module (CLK DT SW); 4 transitions per detent (`ENC_TRANSITIONS` in `panel.c` for others) |
 | 4 push buttons | K1, K2, K3, PTT, each to GND |
 | CW paddle (optional) | dot and dash contacts to GND, for CW-P |
+| Up-converter | **MAX2671** mixer, **MAX2650** LNA stages, **ADF4351** LO (EVAL board, 25 MHz reference), bias-T for the LNB, 2.4 GHz band-pass (see [The station](#the-station)) |
 | Microphone module | **MAX9814** (with AGC) or MAX4466 at 3.3 V; a bare electret is far too weak for the ADC |
 
 ## Wiring
